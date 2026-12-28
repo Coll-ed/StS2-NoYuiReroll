@@ -1,0 +1,52 @@
+<Project Sdk="Godot.NET.Sdk/4.5.1">
+
+  <!--
+    NoYuiReroll —— 小补丁模组：关掉 YUICore 给先古之民（Neow）遗物选项加的「重骰」箭头。
+    原因：YUICore 的 YuiExtra.Settings.YuiExtraSettingsData 里没有任何开关能单独关掉它（已反编译核对）。
+    做法：运行期在当前 AppDomain 里找到 YuiExtra.Patches.NeowReroll，Harmony 前缀把
+          Available(...) 恒定置 false、并让 RerollButtons.AddNeowButton 直接跳过 ⇒ 箭头不再生成。
+    不修改 YUICore 的任何文件；YUI 的扩展内容照常可用；卸载本模组即恢复。
+  -->
+
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <ImplicitUsings>true</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <AssemblyName>NoYuiReroll</AssemblyName>
+    <RootNamespace>NoYuiReroll</RootNamespace>
+    <Version>1.0.0</Version>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <AppOutputBase>$(MSBuildProjectDirectory)\</AppOutputBase>
+    <PathMap>$(AppOutputBase)=.\</PathMap>
+    <GodotDisabledSourceGenerators>GodotPluginsInitializer</GodotDisabledSourceGenerators>
+    <NoWarn>$(NoWarn);MSB3270;CS8632;CS8600;CS8602;CS8604;CS8618;CS8625</NoWarn>
+    <DistDir>$(MSBuildProjectDirectory)\dist\NoYuiReroll</DistDir>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="src\**\*.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="sts2">
+      <HintPath>..\_refs\game\sts2.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="0Harmony">
+      <HintPath>..\_refs\game\0Harmony.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="GodotSharp">
+      <HintPath>..\_refs\game\GodotSharp.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+
+  <Target Name="StageToDist" AfterTargets="Build">
+    <MakeDir Directories="$(DistDir)" />
+    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(DistDir)" ContinueOnError="WarnAndContinue" />
+    <Copy SourceFiles="$(TargetDir)$(TargetName).pdb" DestinationFolder="$(DistDir)" ContinueOnError="WarnAndContinue" />
+  </Target>
+</Project>

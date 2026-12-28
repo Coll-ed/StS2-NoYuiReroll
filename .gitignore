@@ -1,0 +1,10 @@
+# 构建产物
+bin/
+obj/
+.godot/
+dist/
+*.dll
+*.pdb
+*.cache
+_backup/
+_refs/
